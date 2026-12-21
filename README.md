@@ -13,6 +13,8 @@
 **Administrador inteligente de almacenamiento para Windows 10 y 11.**<br>
 Investiga a fondo qué ocupa tu disco, encuentra el espacio que puedes recuperar y lo libera **sin poner en riesgo tus archivos**.
 
+<a href="https://github.com/LitC0d3/GlitterClean/releases/latest"><img src="https://img.shields.io/badge/Descargar%20para%20Windows-GlitterClean--Setup.exe-7c3aed?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar GlitterClean para Windows"></a>
+
 [Funciones](#funciones) · [Capturas](#capturas) · [Por qué confiar](#por-qué-confiar-en-glitterclean) · [Instalación](#instalación) · [Licencia](#licencia)
 
 </div>
@@ -140,10 +142,22 @@ GlitterClean está diseñado para que **una limpieza nunca te cueste un archivo 
 
 ## Instalación
 
+### Opción 1 · Instalador (recomendado)
+
+1. Descarga **`GlitterClean-Setup-1.0.0.exe`** desde la página de [**Releases**](https://github.com/LitC0d3/GlitterClean/releases/latest).
+2. Ábrelo y sigue el asistente (en español). No necesita permisos de administrador: se instala solo para tu usuario y puedes elegir la carpeta.
+3. GlitterClean se abre al terminar y queda en el menú Inicio y en el escritorio.
+
+Para desinstalarlo: **Configuración de Windows → Aplicaciones → GlitterClean → Desinstalar**. Tu configuración y tu cuarentena se conservan en `%LOCALAPPDATA%\GlitterClean` por si lo vuelves a instalar.
+
+> **¿Windows muestra "Windows protegió tu PC"?** Aparece con cualquier programa nuevo que todavía no tiene firma digital de pago; no significa que tenga virus. Pulsa **Más información → Ejecutar de todas formas**. Si prefieres comprobarlo, el código completo está en este repositorio y puedes compilar tu propio instalador (opción 3).
+
+### Opción 2 · Desde el código
+
 **Requisitos:** Windows 10 u 11 (x64) y [Node.js](https://nodejs.org) 20 o superior.
 
 ```powershell
-git clone https://github.com/<LitC0d3>/GlitterClean.git
+git clone https://github.com/LitC0d3/GlitterClean.git
 cd GlitterClean
 npm install
 npm start
@@ -151,9 +165,16 @@ npm start
 
 También puedes hacer doble clic en **`GlitterClean.cmd`**: instala las dependencias la primera vez y abre la aplicación.
 
-`npm install` crea automáticamente `GlitterClean.exe`, una copia de Electron con el icono y el nombre de GlitterClean. Así la barra de tareas, el Administrador de tareas y las notificaciones de Windows muestran "GlitterClean" en lugar de "Electron".
-
 > Para limpiar carpetas protegidas del sistema (Windows Update, temporales de Windows), abre **Herramientas → Reiniciar como administrador**.
+
+### Opción 3 · Crear tu propio instalador
+
+```powershell
+npm install
+npm run dist
+```
+
+El instalador aparece en `dist\GlitterClean-Setup-<versión>.exe`. `npm run dist` compila el motor nativo (`fastwalk.exe`) con el compilador de .NET que ya trae Windows y empaqueta la app con [electron-builder](https://www.electron.build).
 
 ### Scripts
 
@@ -161,6 +182,7 @@ También puedes hacer doble clic en **`GlitterClean.cmd`**: instala las dependen
 |---|---|
 | `npm start` | Abre la aplicación |
 | `npm run check` | Verifica la sintaxis de todos los archivos JavaScript |
+| `npm run dist` | Crea el instalador `.exe` en `dist\` |
 | `npm run brand` | Vuelve a crear `GlitterClean.exe` (por ejemplo, después de cambiar el icono) |
 
 ---
@@ -216,7 +238,8 @@ GlitterClean/
 ├── assets/                 Icono de la app (PNG, ICO) y de la bandeja
 ├── docs/screenshots/       Capturas del README
 ├── scripts/
-│   ├── brand.js            Crea GlitterClean.exe con icono y nombre propios
+│   ├── brand.js            Crea GlitterClean.exe con icono y nombre propios (desarrollo)
+│   ├── build-native.js     Compila el motor nativo para el instalador
 │   └── check.js            Verificación de sintaxis
 ├── src/
 │   ├── main/               Proceso principal (Node.js)
@@ -274,14 +297,15 @@ El recorrido de archivos usa un **enumerador nativo en C#** (`fastwalk.exe`) bas
 
 ## Limitaciones conocidas
 
-- **Todavía no hay instalador.** La app se ejecuta con Node.js y Electron. Para distribuirla a usuarios finales, el siguiente paso es empaquetarla con `electron-builder` y firmar el ejecutable.
+- **El instalador no tiene firma digital.** Por eso Windows SmartScreen puede mostrar un aviso la primera vez. Firmarlo requiere un certificado de firma de código (de pago).
 - **Solo Windows.** Usa APIs, rutas y herramientas propias de Windows.
 
 ---
 
 ## Hoja de ruta
 
-- [ ] Instalador `.exe` con `electron-builder` y firma de código
+- [x] Instalador `.exe` en español
+- [ ] Firma de código
 - [ ] Actualizaciones automáticas
 - [ ] Interfaz en inglés
 - [ ] Más reglas de aplicaciones (Unity, Unreal, JetBrains, OBS…)

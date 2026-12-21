@@ -5,7 +5,7 @@ const { Worker } = require('worker_threads');
 const { execFile } = require('child_process');
 
 // Datos en %LOCALAPPDATA%\GlitterClean (no en Roaming): la cuarentena del disco C: vive aquí.
-app.setPath('userData', path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'GlitterClean'));
+app.setPath('userData', process.env.GC_DATA_DIR || path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'GlitterClean'));
 const AUMID = 'com.glitterclean.desktop';
 app.setAppUserModelId(AUMID);
 if (!app.requestSingleInstanceLock()) app.exit(0);
@@ -58,7 +58,8 @@ function ensureHelper() {
 // Notificaciones con nombre e icono de GlitterClean: Windows toma el nombre del acceso directo del menú Inicio
 // que tiene el mismo AppUserModelID. En desarrollo lo creamos/actualizamos nosotros.
 function ensureShortcut() {
-  if (process.platform !== 'win32') return;
+  // En la app instalada el acceso directo lo crea el instalador (con el mismo AppUserModelID).
+  if (process.platform !== 'win32' || app.isPackaged) return;
   try {
     const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'GlitterClean.lnk');
     const opts = { target: process.execPath, args: app.isPackaged ? '' : `"${app.getAppPath()}"`, appUserModelId: AUMID, icon: ICON, iconIndex: 0, description: 'GlitterClean - Administrador inteligente de almacenamiento', cwd: app.getAppPath() };

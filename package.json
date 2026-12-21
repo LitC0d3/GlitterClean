@@ -7,12 +7,15 @@
     "start": "electron .",
     "postinstall": "node scripts/brand.js",
     "brand": "node scripts/brand.js",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "native": "node scripts/build-native.js",
+    "dist": "node scripts/build-native.js && electron-builder --win nsis --x64"
   },
   "author": "GlitterClean",
   "license": "MIT",
   "devDependencies": {
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "rcedit": "^4.0.1"
   },
   "engines": {
@@ -20,5 +23,63 @@
   },
   "os": [
     "win32"
-  ]
+  ],
+  "productName": "GlitterClean",
+  "build": {
+    "appId": "com.glitterclean.desktop",
+    "productName": "GlitterClean",
+    "copyright": "Copyright © 2026 GlitterClean",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      {
+        "from": "build-native/bin",
+        "to": "bin",
+        "filter": [
+          "fastwalk.exe"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "executableName": "GlitterClean",
+      "artifactName": "GlitterClean-Setup-${version}.${ext}",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GlitterClean",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "license": "LICENSE",
+      "language": "3082",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "uninstallDisplayName": "GlitterClean"
+    }
+  }
 }
